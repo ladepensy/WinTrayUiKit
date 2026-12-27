@@ -1,0 +1,15 @@
+bin/
+obj/
+artifacts/
+nupkg/
+*.nupkg
+*.snupkg
+*.user
+*.suo
+.vs/
+.vscode/
+.idea/
+TestResults/
+*.log
+Thumbs.db
+.DS_Store

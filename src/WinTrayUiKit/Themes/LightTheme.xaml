@@ -1,0 +1,54 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+
+    <!-- Surfaces & Backgrounds (Win11 Slate Light) -->
+    <SolidColorBrush x:Key="AppBackgroundBrush" Color="#FFF3F5F8"/>
+    <SolidColorBrush x:Key="SurfaceBackgroundBrush" Color="#F5F3F5F8"/>
+    <SolidColorBrush x:Key="CardBackgroundBrush" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="CardHoverBackgroundBrush" Color="#FFF0F4F8"/>
+    <SolidColorBrush x:Key="ControlBackgroundBrush" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="PopupBackgroundBrush" Color="#FFFFFFFF"/>
+    <SolidColorBrush x:Key="FlyoutShellBrush" Color="#F6F3F5F8"/>
+    <SolidColorBrush x:Key="FlyoutCardBrush" Color="#E6FFFFFF"/>
+    <SolidColorBrush x:Key="SurfaceHoverBrush" Color="#FFEEF1F6"/>
+    <SolidColorBrush x:Key="SurfacePressedBrush" Color="#FFE2E6EE"/>
+    <SolidColorBrush x:Key="NavSelectedBrush" Color="#FFE7EEFC"/>
+
+    <!-- Borders -->
+    <SolidColorBrush x:Key="WindowBorderBrush" Color="#22000000"/>
+    <SolidColorBrush x:Key="BorderSubtleBrush" Color="#18000000"/>
+    <SolidColorBrush x:Key="BorderStrongBrush" Color="#2E000000"/>
+
+    <!-- Typography -->
+    <SolidColorBrush x:Key="TextPrimaryBrush" Color="#FF181C24"/>
+    <SolidColorBrush x:Key="TextSecondaryBrush" Color="#FF525B6B"/>
+    <SolidColorBrush x:Key="TextMutedBrush" Color="#FF7A8494"/>
+    <SolidColorBrush x:Key="TextDisabledBrush" Color="#FF9AA3B2"/>
+
+    <!-- Accent -->
+    <SolidColorBrush x:Key="AccentBrush" Color="#FF2563EB"/>
+    <SolidColorBrush x:Key="AccentHoverBrush" Color="#FF1D4ED8"/>
+    <SolidColorBrush x:Key="AccentPressedBrush" Color="#FF1E40AF"/>
+    <SolidColorBrush x:Key="AccentTextBrush" Color="#FFFFFFFF"/>
+
+    <!-- Semantic Status -->
+    <SolidColorBrush x:Key="StatusGoodBrush" Color="#FF16A34A"/>
+    <SolidColorBrush x:Key="StatusWarnBrush" Color="#FFD97706"/>
+    <SolidColorBrush x:Key="StatusDangerBrush" Color="#FFDC2626"/>
+    <SolidColorBrush x:Key="DangerHoverBrush" Color="#FFB91C1C"/>
+    <SolidColorBrush x:Key="DangerPressedBrush" Color="#FF991B1B"/>
+
+    <!-- Controls & Chrome -->
+    <SolidColorBrush x:Key="BadgeBackgroundBrush" Color="#12000000"/>
+    <SolidColorBrush x:Key="TrackBackgroundBrush" Color="#1A000000"/>
+    <SolidColorBrush x:Key="ButtonHoverBrush" Color="#14000000"/>
+    <SolidColorBrush x:Key="ScrollThumbBrush" Color="#FFC2CAD6"/>
+
+    <!-- Context Menu -->
+    <SolidColorBrush x:Key="MenuBackgroundBrush" Color="#FAFFFFFF"/>
+    <SolidColorBrush x:Key="MenuBorderBrush" Color="#22000000"/>
+    <SolidColorBrush x:Key="MenuHoverBackgroundBrush" Color="#14000000"/>
+    <SolidColorBrush x:Key="MenuSeparatorBrush" Color="#1A000000"/>
+    <SolidColorBrush x:Key="MenuDisabledForegroundBrush" Color="#FF9AA3B2"/>
+
+</ResourceDictionary>
