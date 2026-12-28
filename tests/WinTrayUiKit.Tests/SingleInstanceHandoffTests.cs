@@ -45,6 +45,34 @@ public class SingleInstanceHandoffTests : IDisposable
         var parts = raw.Split(' ');
         Assert.True(SingleInstanceHandoff.TryParseWaitPid(parts, out int parsed));
         Assert.Equal(9876, parsed);
+        Assert.False(SingleInstanceHandoff.TryParseUpdatedToVersion(parts, out _));
+    }
+
+    [Fact]
+    public void BuildRestartArguments_WithUpdatedTo_RoundTripsBothFlags()
+    {
+        var raw = SingleInstanceHandoff.BuildRestartArguments(9876, "1.2.3");
+        var parts = raw.Split(' ');
+        Assert.True(SingleInstanceHandoff.TryParseWaitPid(parts, out int parsedPid));
+        Assert.Equal(9876, parsedPid);
+        Assert.True(SingleInstanceHandoff.TryParseUpdatedToVersion(parts, out var version));
+        Assert.Equal("1.2.3", version);
+    }
+
+    [Theory]
+    [InlineData(new[] { "--updated-to", "1.2.3" }, true, "1.2.3")]
+    [InlineData(new[] { "--updated-to=2.0.0-beta.1" }, true, "2.0.0-beta.1")]
+    [InlineData(new[] { "--wait-pid", "42", "--UPDATED-TO", "v1.4.0" }, true, "1.4.0")]
+    [InlineData(new[] { "--updated-to" }, false, null)]
+    [InlineData(new[] { "--updated-to=" }, false, null)]
+    [InlineData(new[] { "--updated-to", "not-a-version" }, false, null)]
+    [InlineData(new[] { "--wait-pid", "42" }, false, null)]
+    [InlineData(new string[0], false, null)]
+    public void TryParseUpdatedToVersion_ParsesSupportedFormats(string[] args, bool expectedOk, string? expectedVersion)
+    {
+        bool ok = SingleInstanceHandoff.TryParseUpdatedToVersion(args, out var version);
+        Assert.Equal(expectedOk, ok);
+        Assert.Equal(expectedVersion, version);
     }
 
     [Fact]

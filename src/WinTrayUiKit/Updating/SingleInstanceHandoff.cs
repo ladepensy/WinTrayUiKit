@@ -11,8 +11,16 @@ namespace WinTrayUiKit.Updating;
 public static class SingleInstanceHandoff
 {
     public const string WaitPidArgument = "--wait-pid";
+    public const string UpdatedToArgument = "--updated-to";
 
-    public static string BuildRestartArguments(int oldPid) => $"{WaitPidArgument} {oldPid}";
+    public static string BuildRestartArguments(int oldPid, string? silentUpdatedToVersion = null)
+    {
+        var baseArgs = $"{WaitPidArgument} {oldPid}";
+        if (string.IsNullOrWhiteSpace(silentUpdatedToVersion))
+            return baseArgs;
+
+        return $"{baseArgs} {UpdatedToArgument} {silentUpdatedToVersion.Trim()}";
+    }
 
     public static bool TryParseWaitPid(string[]? args, out int oldPid)
     {
@@ -42,6 +50,43 @@ public static class SingleInstanceHandoff
                 if (int.TryParse(raw, out int parsed) && parsed > 0)
                 {
                     oldPid = parsed;
+                    return true;
+                }
+                return false;
+            }
+        }
+
+        return false;
+    }
+
+    public static bool TryParseUpdatedToVersion(string[]? args, out string? version)
+    {
+        version = null;
+        if (args is null || args.Length == 0)
+            return false;
+
+        for (int i = 0; i < args.Length; i++)
+        {
+            var arg = args[i];
+            if (string.IsNullOrWhiteSpace(arg))
+                continue;
+
+            if (string.Equals(arg, UpdatedToArgument, StringComparison.OrdinalIgnoreCase))
+            {
+                if (i + 1 < args.Length && SemanticVersion.TryParse(args[i + 1], out var parsed))
+                {
+                    version = parsed.ToString();
+                    return true;
+                }
+                return false;
+            }
+
+            if (arg.StartsWith(UpdatedToArgument + "=", StringComparison.OrdinalIgnoreCase))
+            {
+                var raw = arg[(UpdatedToArgument.Length + 1)..];
+                if (SemanticVersion.TryParse(raw, out var parsed))
+                {
+                    version = parsed.ToString();
                     return true;
                 }
                 return false;

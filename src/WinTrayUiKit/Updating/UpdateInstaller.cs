@@ -18,26 +18,36 @@ public sealed class UpdateInstaller : IDisposable
     private readonly HttpClient _httpClient;
     private readonly bool _disposeClient;
     private readonly Func<string, bool> _canWriteCheck;
+    private readonly string? _currentProcessPathOverride;
+    private readonly Func<string, int, string, bool>? _launchNewProcessWithArgs;
 
     public UpdateInstaller(
         HttpMessageHandler? handler = null,
         bool disposeHandler = false,
-        Func<string, bool>? canWriteCheck = null)
+        Func<string, bool>? canWriteCheck = null,
+        string? currentProcessPathOverride = null,
+        Func<string, int, string, bool>? launchNewProcessWithArgs = null)
     {
         _httpClient = handler is not null ? new HttpClient(handler, disposeHandler) : new HttpClient();
         _disposeClient = true;
         _canWriteCheck = canWriteCheck ?? CanWriteToDirectory;
+        _currentProcessPathOverride = currentProcessPathOverride;
+        _launchNewProcessWithArgs = launchNewProcessWithArgs;
     }
 
     public UpdateInstaller(
         HttpClient httpClient,
         bool disposeClient = false,
-        Func<string, bool>? canWriteCheck = null)
+        Func<string, bool>? canWriteCheck = null,
+        string? currentProcessPathOverride = null,
+        Func<string, int, string, bool>? launchNewProcessWithArgs = null)
     {
         ArgumentNullException.ThrowIfNull(httpClient);
         _httpClient = httpClient;
         _disposeClient = disposeClient;
         _canWriteCheck = canWriteCheck ?? CanWriteToDirectory;
+        _currentProcessPathOverride = currentProcessPathOverride;
+        _launchNewProcessWithArgs = launchNewProcessWithArgs;
     }
 
     public static bool IsDevelopmentHost(string? processPath)
@@ -83,12 +93,13 @@ public sealed class UpdateInstaller : IDisposable
         IProgress<UpdateDownloadProgress>? progress = null,
         CancellationToken cancellationToken = default,
         string? currentProcessPathOverride = null,
-        Func<string, int, bool>? launchNewProcess = null)
+        Func<string, int, bool>? launchNewProcess = null,
+        string? silentUpdatedToVersion = null)
     {
         ArgumentNullException.ThrowIfNull(release);
         ArgumentException.ThrowIfNullOrWhiteSpace(executableName);
 
-        var currentExe = currentProcessPathOverride ?? Environment.ProcessPath;
+        var currentExe = currentProcessPathOverride ?? _currentProcessPathOverride ?? Environment.ProcessPath;
         if (IsDevelopmentHost(currentExe))
         {
             return new UpdateInstallResult(
@@ -190,7 +201,10 @@ public sealed class UpdateInstaller : IDisposable
                 executableName,
                 Environment.ProcessId,
                 release.ReleasePageUrl,
-                launchNewProcess);
+                launchNewProcess,
+                beforeSwapNewFileHook: null,
+                silentUpdatedToVersion: silentUpdatedToVersion,
+                launchNewProcessWithArgs: _launchNewProcessWithArgs);
 
             if (replaceResult.Succeeded && prepareExitAndReleaseMutex is not null)
                 await prepareExitAndReleaseMutex().ConfigureAwait(false);
@@ -296,7 +310,9 @@ public sealed class UpdateInstaller : IDisposable
         int currentPid,
         string? releasePageUrl = null,
         Func<string, int, bool>? launchNewProcess = null,
-        Action<string>? beforeSwapNewFileHook = null)
+        Action<string>? beforeSwapNewFileHook = null,
+        string? silentUpdatedToVersion = null,
+        Func<string, int, string, bool>? launchNewProcessWithArgs = null)
     {
         var fullExtractRoot = EnsureTrailingSeparator(Path.GetFullPath(extractedRootDir));
         var filesToInstall = Directory.EnumerateFiles(extractedRootDir, "*", SearchOption.AllDirectories)
@@ -357,15 +373,20 @@ public sealed class UpdateInstaller : IDisposable
                 movedNewIntoPlace.Add((item.DestPath, item.BackupOldPath, item.Existed));
             }
 
-            // Phase 3: launch the newly installed executable with '--wait-pid <oldPid>'.
+            // Phase 3: launch the newly installed executable with '--wait-pid <oldPid>' (and optional '--updated-to <ver>').
+            var restartArgs = SingleInstanceHandoff.BuildRestartArguments(currentPid, silentUpdatedToVersion);
             bool started;
-            if (launchNewProcess is not null)
+            if (launchNewProcessWithArgs is not null)
+            {
+                started = launchNewProcessWithArgs(currentExePath, currentPid, restartArgs);
+            }
+            else if (launchNewProcess is not null)
             {
                 started = launchNewProcess(currentExePath, currentPid);
             }
             else
             {
-                var startInfo = new ProcessStartInfo(currentExePath, SingleInstanceHandoff.BuildRestartArguments(currentPid))
+                var startInfo = new ProcessStartInfo(currentExePath, restartArgs)
                 {
                     WorkingDirectory = installDir,
                     UseShellExecute = false
