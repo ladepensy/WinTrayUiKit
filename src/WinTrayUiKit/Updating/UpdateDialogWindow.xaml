@@ -1,0 +1,208 @@
+<Window x:Class="WinTrayUiKit.Updating.UpdateDialogWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Software Update"
+        Width="520"
+        MinWidth="460"
+        SizeToContent="Height"
+        ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        ShowInTaskbar="True"
+        Background="{DynamicResource AppBackgroundBrush}"
+        Foreground="{DynamicResource TextPrimaryBrush}"
+        FontFamily="Segoe UI Variable Text, Segoe UI, Microsoft YaHei UI">
+
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Header -->
+        <StackPanel Grid.Row="0" Margin="0,0,0,14">
+            <TextBlock x:Name="TitleText"
+                       FontSize="17"
+                       FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimaryBrush}"
+                       TextWrapping="Wrap"/>
+            <TextBlock x:Name="SubtitleText"
+                       Margin="0,4,0,0"
+                       FontSize="12.5"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       TextWrapping="Wrap"/>
+        </StackPanel>
+
+        <!-- Metadata Card (visible when update is available) -->
+        <Border x:Name="MetadataCard"
+                Grid.Row="1"
+                Visibility="Collapsed"
+                Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="14,10"
+                Margin="0,0,0,12">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <TextBlock x:Name="CurrentVersionLabelText"
+                           Grid.Row="0" Grid.Column="0"
+                           Margin="0,0,8,4"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBlock x:Name="CurrentVersionValueText"
+                           Grid.Row="0" Grid.Column="1"
+                           Margin="0,0,16,4"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource TextPrimaryBrush}"/>
+
+                <TextBlock x:Name="NewVersionLabelText"
+                           Grid.Row="0" Grid.Column="2"
+                           Margin="0,0,8,4"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBlock x:Name="NewVersionValueText"
+                           Grid.Row="0" Grid.Column="3"
+                           Margin="0,0,0,4"
+                           FontSize="12"
+                           FontWeight="SemiBold"
+                           Foreground="{DynamicResource AccentBrush}"/>
+
+                <TextBlock x:Name="FlavorLabelText"
+                           Grid.Row="1" Grid.Column="0"
+                           Margin="0,2,8,0"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextMutedBrush}"/>
+                <Border Grid.Row="1" Grid.Column="1"
+                        HorizontalAlignment="Left"
+                        Background="{DynamicResource ControlBackgroundBrush}"
+                        BorderBrush="{DynamicResource BorderSubtleBrush}"
+                        BorderThickness="1"
+                        CornerRadius="4"
+                        Padding="6,1"
+                        Margin="0,2,16,0">
+                    <TextBlock x:Name="FlavorValueText"
+                               FontSize="11.5"
+                               Foreground="{DynamicResource TextSecondaryBrush}"/>
+                </Border>
+
+                <TextBlock x:Name="PublishedLabelText"
+                           Grid.Row="1" Grid.Column="2"
+                           Margin="0,2,8,0"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextMutedBrush}"/>
+                <TextBlock x:Name="PublishedValueText"
+                           Grid.Row="1" Grid.Column="3"
+                           Margin="0,2,0,0"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}"/>
+            </Grid>
+        </Border>
+
+        <!-- Release Notes Card -->
+        <StackPanel x:Name="NotesSection" Grid.Row="2" Visibility="Collapsed" Margin="0,0,0,12">
+            <TextBlock x:Name="ReleaseNotesLabelText"
+                       FontSize="12"
+                       FontWeight="Medium"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       Margin="0,0,0,6"/>
+            <Border Background="{DynamicResource ControlBackgroundBrush}"
+                    BorderBrush="{DynamicResource BorderSubtleBrush}"
+                    BorderThickness="1"
+                    CornerRadius="8"
+                    Padding="2">
+                <TextBox x:Name="ReleaseNotesBox"
+                         IsReadOnly="True"
+                         TextWrapping="Wrap"
+                         AcceptsReturn="True"
+                         VerticalScrollBarVisibility="Auto"
+                         Height="160"
+                         Background="Transparent"
+                         Foreground="{DynamicResource TextPrimaryBrush}"
+                         BorderThickness="0"
+                         Padding="10,8"
+                         FontSize="12"
+                         CaretBrush="{DynamicResource TextPrimaryBrush}"/>
+            </Border>
+        </StackPanel>
+
+        <!-- Progress / Status Banner -->
+        <StackPanel x:Name="ProgressSection" Grid.Row="3" Visibility="Collapsed" Margin="0,0,0,14">
+            <DockPanel Margin="0,0,0,6">
+                <TextBlock x:Name="ProgressStatusText"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextSecondaryBrush}"
+                           TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="ProgressPercentText"
+                           DockPanel.Dock="Right"
+                           Margin="8,0,0,0"
+                           FontSize="12"
+                           Foreground="{DynamicResource TextMutedBrush}"/>
+            </DockPanel>
+            <ProgressBar x:Name="DownloadProgressBar"
+                         Height="6"
+                         Minimum="0"
+                         Maximum="100"
+                         Foreground="{DynamicResource AccentBrush}"
+                         Background="{DynamicResource TrackBackgroundBrush}"
+                         BorderThickness="0"/>
+        </StackPanel>
+
+        <!-- Banner Message (for info/warnings/errors) -->
+        <Border x:Name="BannerBorder"
+                Grid.Row="3"
+                Visibility="Collapsed"
+                Background="{DynamicResource CardBackgroundBrush}"
+                BorderBrush="{DynamicResource BorderSubtleBrush}"
+                BorderThickness="1"
+                CornerRadius="8"
+                Padding="12,10"
+                Margin="0,0,0,14">
+            <TextBlock x:Name="BannerText"
+                       FontSize="12"
+                       Foreground="{DynamicResource TextSecondaryBrush}"
+                       TextWrapping="Wrap"/>
+        </Border>
+
+        <!-- Action Buttons -->
+        <DockPanel Grid.Row="4" LastChildFill="False" Margin="0,2,0,0">
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Left">
+                <Button x:Name="SkipButton"
+                        Style="{DynamicResource GhostButtonStyle}"
+                        Margin="0,0,6,0"
+                        Visibility="Collapsed"
+                        Click="OnSkipClick"/>
+                <Button x:Name="OpenReleasePageButton"
+                        Style="{DynamicResource GhostButtonStyle}"
+                        Visibility="Collapsed"
+                        Click="OnOpenReleasePageClick"/>
+            </StackPanel>
+
+            <StackPanel Orientation="Horizontal" DockPanel.Dock="Right">
+                <Button x:Name="SecondaryButton"
+                        Style="{DynamicResource ModernButtonStyle}"
+                        Margin="0,0,8,0"
+                        MinWidth="82"
+                        Click="OnSecondaryClick"/>
+                <Button x:Name="PrimaryButton"
+                        Style="{DynamicResource PrimaryButtonStyle}"
+                        MinWidth="112"
+                        Visibility="Collapsed"
+                        Click="OnPrimaryClick"/>
+            </StackPanel>
+        </DockPanel>
+    </Grid>
+</Window>

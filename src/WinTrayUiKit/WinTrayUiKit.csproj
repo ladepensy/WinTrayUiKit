@@ -9,7 +9,7 @@
     <ImplicitUsings>enable</ImplicitUsings>
     <IsPackable>true</IsPackable>
     <PackageId>WinTrayUiKit</PackageId>
-    <Version>1.0.0</Version>
+    <Version>1.1.0</Version>
     <Authors>ladepensy</Authors>
     <Description>Shared Win11 Slate WPF theme, control styles, DWM helper, and tray context menu host for Windows tray utilities.</Description>
   </PropertyGroup>
